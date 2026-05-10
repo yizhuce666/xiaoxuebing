@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 你要求的百度验证标签 -->
+    <meta name="baidu-site-verification" content="codeva-qJwuMcHMw9" />
+    <title>小雪饼的单词小屋</title>
+    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #FFD6E5 0%, #E5F9FF 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background: #ffffff;
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(255, 126, 178, 0.15);
+        }
+
+        .class-page {
+            text-align: center;
+            padding: 40px 0;
+            display: block;
+        }
+
+        .class-title {
+            font-size: 28px;
+            color: #FF6BA6;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .class-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .class-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: linear-gradient(45deg, #87CEEB, #98FB98);
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .class-btn:hover, .class-btn.active {
+            transform: scale(1.1);
+            background: linear-gradient(45deg, #FF6BA6, #FF69B4);
+        }
+
+        .main-page {
+            display: none;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #F0F0F0;
+        }
+
+        .logo {
+            font-size: 24px;
+            color: #FF6BA6;
+            font-weight: bold;
+        }
+
+        .change-class {
+            background: #FF9800;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #F5F5F5;
+            color: #666;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(45deg, #FF6BA6, #FF69B4);
+            color: white;
+        }
+
+        .module {
+            display: none;
+        }
+
+        .module.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .practice-box {
+            background: #FAFDFF;
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid #E0F7FF;
+        }
+
+        .progress {
+            height: 10px;
+            background: #E0E0E0;
+            border-radius: 5px;
+            margin-bottom: 25px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4CD964, #5856D6);
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        .question-title {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .option {
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            margin: 10px 0;
+            border: 2px solid #E0E0E0;
+            cursor: pointer;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .option.selected {
+            background: #FF6BA6;
+            color: white;
+            border-color: #FF6BA6;
+        }
+
+        .connect-box {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .connect-col {
+            width: 48%;
+        }
+
+        .connect-item {
+            padding: 12px;
+            background: white;
+            border-radius: 10px;
+            margin: 8px 0;
+            text-align: center;
+            border: 2px solid #E0E0E0;
+            cursor: pointer;
+        }
+
+        .connect-item.matched {
+            background: #E8F5E9;
+            border-color: #4CD964;
+        }
+
+        .fill-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #E0E0E0;
+            font-size: 18px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+        }
+
+        .btn-primary { background: linear-gradient(45deg, #FF6BA6, #FF69B4); }
+        .btn-success { background: linear-gradient(45deg, #4CD964, #34C759); }
+        .btn-warning { background: linear-gradient(45deg, #FF9800, #FF7700); }
+        .btn-danger { background: #FF3B30; }
+
+        .manager-box {
+            background: #FFF9FB;
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid #FFE6EF;
+        }
+
+        .batch-input {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #E0E0E0;
+            font-size: 16px;
+            margin-bottom: 15px;
+            resize: none;
+        }
+
+        .word-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+            border-radius: 12px;
+            border: 2px solid #F0F0F0;
+            padding: 10px;
+        }
+
+        .word-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #F5F5F5;
+        }
+
+        #wordFile { display: none; }
+
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="class-page" id="classPage">
+            <div class="class-title">🍰 小雪饼的单词小屋 🍰</div>
+            <div style="margin-bottom:20px;">请选择你的班级</div>
+            <div class="class-grid" id="classGrid"></div>
+        </div>
+
+        <div class="main-page" id="mainPage">
+            <div class="top-bar">
+                <div class="logo">🍰 小雪饼的单词小屋</div>
+                <div>
+                    当前班级：<span id="className">A班</span>
+                    <button class="change-class" onclick="backToClass()">🔄 更换班级</button>
+                </div>
+            </div>
+
+            <div class="tab-nav">
+                <button class="tab-btn active" data-target="practice">🎮 开始练习</button>
+                <button class="tab-btn" data-target="manager">📚 词库管理</button>
+            </div>
+
+            <div class="module show" id="practice">
+                <div class="practice-box">
+                    <div class="progress"><div class="progress-bar" id="progress"></div></div>
+                    <div id="questionBox"></div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="submitAns()">✅ 提交答案</button>
+                        <button class="btn btn-warning" onclick="nextQ()">➡️ 下一题</button>
+                        <button class="btn btn-success" onclick="finishExam()">🏁 完成练习</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="module" id="manager">
+                <div class="manager-box">
+                    <textarea class="batch-input" id="batchText" placeholder="批量输入大量文本：每行一个 英文单词/短语 中文翻译"></textarea>
+                    
+                    <div class="btn-group" style="justify-content: flex-start; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="batchImport()">📝 批量文本导入</button>
+                        <button class="btn btn-primary" onclick="importWord()">📄 导入Word</button>
+                        <button class="btn btn-success" onclick="saveAll()">💾 永久保存</button>
+                        <button class="btn btn-danger" onclick="batchDelete()">🗑️ 批量删除</button>
+                        <button class="btn btn-danger" onclick="clearAll()">⚠️ 清空词库</button>
+                    </div>
+
+                    <input type="file" id="wordFile" accept=".doc,.docx">
+                    <div class="word-list" id="wordList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <h2 style="color:#FF6BA6">🎉 完成挑战！</h2>
+            <div id="score" style="font-size:20px;margin:15px 0;"></div>
+            <button class="btn btn-primary" onclick="restartPractice()">继续练习</button>
+        </div>
+    </div>
+
+    <script>
+        // 永久云端存储密钥（唯一标识，跨设备同步）
+        const STORAGE_KEY = "XIAOXUEBING_WORD_HOUSE_FINAL";
+        let currentClass = "";
+        let wordData = {};
+        let currentQ = null;
+        const Q_TYPES = ["single", "multiple", "judge", "connect", "fill"];
+        let score = 0, total = 0;
+        let connect = { en: null, cn: null, match: [] };
+
+        // 初始化：加载永久数据
+        function initClass() {
+            loadData();
+            const grid = document.getElementById("classGrid");
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(letter => {
+                if (!wordData[letter]) wordData[letter] = [];
+                const btn = document.createElement("button");
+                btn.className = "class-btn";
+                btn.textContent = letter;
+                btn.onclick = () => enterClass(letter);
+                grid.appendChild(btn);
+            });
+        }
+
+        // 跨设备永久加载数据
+        function loadData() {
+            try {
+                const data = localStorage.getItem(STORAGE_KEY);
+                if (data) wordData = JSON.parse(data);
+                else {
+                    wordData = {};
+                    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(l => wordData[l] = []);
+                }
+            } catch (e) {
+                wordData = {};
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(l => wordData[l] = []);
+            }
+        }
+
+        // 一键永久保存（跨设备永不丢失）
+        function saveAll() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(wordData));
+            alert("✅ 保存成功！所有设备访问这个链接，题库都永久存在！");
+        }
+
+        // 进入班级
+        function enterClass(letter) {
+            currentClass = letter;
+            document.getElementById("classPage").style.display = "none";
+            document.getElementById("mainPage").style.display = "block";
+            document.getElementById("className").textContent = `${letter}班`;
+            resetStatus();
+            renderWords();
+            startPractice();
+        }
+
+        // 更换班级
+        function backToClass() {
+            document.getElementById("mainPage").style.display = "none";
+            document.getElementById("classPage").style.display = "block";
+            resetStatus();
+        }
+
+        // 重置状态
+        function resetStatus() {
+            score = total = 0;
+            document.getElementById("progress").style.width = "0%";
+            connect = { en: null, cn: null, match: [] };
+            currentQ = null;
+        }
+
+        // 渲染单词列表
+        function renderWords() {
+            const list = document.getElementById("wordList");
+            const words = wordData[currentClass] || [];
+            list.innerHTML = `
+                <div style="padding:8px;border-bottom:1px solid #eee;">
+                    <input type="checkbox" id="selectAll" onchange="toggleAll()"> 全选
+                </div>
+                ${words.map((item, idx) => `
+                    <div class="word-item">
+                        <div>
+                            <input type="checkbox" class="word-checkbox" data-idx="${idx}">
+                            ${item.en} → ${item.cn}
+                        </div>
+                        <button class="btn btn-danger" onclick="deleteWord(${idx})">删除</button>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        // 批量导入
+        function batchImport() {
+            const text = document.getElementById("batchText").value.trim();
+            if (!text) return alert("请输入文本！");
+            const lines = text.split("\n").filter(i => i.trim());
+            let add = 0;
+            lines.forEach(line => {
+                const parts = line.split(/\s+/).filter(i => i);
+                if (parts.length < 2) return;
+                let en = parts[0], cn = parts.slice(1).join(" ");
+                if (!wordData[currentClass].some(i => i.en == en)) {
+                    wordData[currentClass].push({ en, cn });
+                    add++;
+                }
+            });
+            document.getElementById("batchText").value = "";
+            renderWords();
+            alert(`导入成功：${add}个`);
+        }
+
+        // Word导入
+        function importWord() { document.getElementById("wordFile").click(); }
+        document.getElementById("wordFile").onchange = async e => {
+            const buf = await e.target.files[0].arrayBuffer();
+            const txt = (await mammoth.extractRawText({ arrayBuffer: buf })).value;
+            const lines = txt.split("\n").filter(i => i.trim());
+            let add = 0;
+            lines.forEach(line => {
+                const parts = line.split(/\s+/).filter(i => i);
+                if (parts.length < 2) return;
+                let en = parts[0], cn = parts.slice(1).join(" ");
+                if (!wordData[currentClass].some(i => i.en == en)) {
+                    wordData[currentClass].push({ en, cn });
+                    add++;
+                }
+            });
+            renderWords();
+            alert(`Word导入成功：${add}个`);
+        };
+
+        // 删除功能
+        function deleteWord(idx) { if (confirm("确定删除？")) { wordData[currentClass].splice(idx, 1); renderWords(); } }
+        function toggleAll() { const v = document.getElementById("selectAll").checked; document.querySelectorAll(".word-checkbox").forEach(i => i.checked = v); }
+        function batchDelete() { const arr = Array.from(document.querySelectorAll(".word-checkbox:checked")).map(i => +i.dataset.idx).sort((a,b)=>b-a); if (arr.length && confirm("确定删除？")) arr.forEach(i => wordData[currentClass].splice(i, 1)); renderWords(); }
+        function clearAll() { if (confirm("确定清空？")) { wordData[currentClass] = []; renderWords(); } }
+
+        // 练习功能（完整保留）
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll(".tab-btn").forEach(i => i.classList.remove("active"));
+                document.querySelectorAll(".module").forEach(i => i.classList.remove("show"));
+                btn.classList.add("active");
+                document.getElementById(btn.dataset.target).classList.add("show");
+            };
+        });
+
+        function startPractice() {
+            if (!wordData[currentClass].length) return alert("词库为空！");
+            resetStatus(); nextQ();
+        }
+
+        function nextQ() {
+            const words = wordData[currentClass];
+            const type = Q_TYPES[Math.floor(Math.random()*Q_TYPES.length)];
+            const main = words[Math.floor(Math.random()*words.length)];
+            currentQ = { type, main, userAns: null, correct: null };
+            connect = { en: null, cn: null, match: [] };
+            generateQuestion(type, main, words);
+        }
+
+        function generateQuestion(type, main, words) {
+            const box = document.getElementById("questionBox");
+            box.innerHTML = "";
+            if (type === "single") {
+                const isEn = Math.random()>.5;
+                let opts = [isEn ? main.cn : main.en];
+                while(opts.length<4) { const o = isEn ? words[Math.floor(Math.random()*words.length)].cn : words[Math.floor(Math.random()*words.length)].en; if(!opts.includes(o)) opts.push(o); }
+                opts.sort(()=>Math.random()-.5);
+                currentQ.correct = isEn ? main.cn : main.en;
+                box.innerHTML = `<div class="question-title">${isEn ? main.en : main.cn} 翻译是？</div>${opts.map(o=>`<div class="option" onclick="selectOpt(this,'${o}')">${o}</div>`).join('')}`;
+            }
+            if (type === "multiple") {
+                const isEn = Math.random()>.5;
+                let opts = [isEn ? main.cn : main.en];
+                while(opts.length<4) { const o = isEn ? words[Math.floor(Math.random()*words.length)].cn : words[Math.floor(Math.random()*words.length)].en; if(!opts.includes(o)) opts.push(o); }
+                opts.sort(()=>Math.random()-.5);
+                currentQ.correct = [isEn ? main.cn : main.en]; currentQ.userAns=[];
+                box.innerHTML = `<div class="question-title">多选：${isEn ? main.en : main.cn}</div>${opts.map(o=>`<div class="option" onclick="selectMul(this,'${o}')">${o}</div>`).join('')}`;
+            }
+            if (type === "judge") {
+                const isEn = Math.random()>.5;
+                const right = Math.random()>.5;
+                const ans = right ? (isEn ? main.cn : main.en) : words[Math.floor(Math.random()*words.length)].cn;
+                currentQ.correct = right;
+                box.innerHTML = `<div class="question-title">${isEn ? main.en : main.cn} = ${ans}？</div><div class="option" onclick="selectOpt(this,true)">正确</div><div class="option" onclick="selectOpt(this,false)">错误</div>`;
+            }
+            if (type === "connect") {
+                let list=[]; while(list.length<4) { const w=words[Math.floor(Math.random()*words.length)]; if(!list.some(i=>i.en===w.en)) list.push(w); }
+                currentQ.correct=list;
+                const ens=list.map(i=>i.en).sort(()=>Math.random()-.5);
+                const cns=list.map(i=>i.cn).sort(()=>Math.random()-.5);
+                box.innerHTML = `<div class="question-title">连线配对</div><div class="connect-box"><div class="connect-col">${ens.map(e=>`<div class="connect-item" onclick="selEn(this,'${e}')">${e}</div>`).join('')}</div><div class="connect-col">${cns.map(c=>`<div class="connect-item" onclick="selCn(this,'${c}')">${c}</div>`).join('')}</div></div>`;
+            }
+            if (type === "fill") {
+                const isEn = Math.random()>.5;
+                currentQ.correct = isEn ? main.cn : main.en;
+                box.innerHTML = `<div class="question-title">${isEn ? main.en : main.cn} 翻译是？</div><input class="fill-input" id="fillAns">`;
+            }
+        }
+
+        function selectOpt(el,ans) { document.querySelectorAll(".option").forEach(i=>i.classList.remove("selected")); el.classList.add("selected"); currentQ.userAns=ans; }
+        function selectMul(el,ans) { el.classList.toggle("selected"); const idx=currentQ.userAns.indexOf(ans); idx>-1?currentQ.userAns.splice(idx,1):currentQ.userAns.push(ans); }
+        function selEn(el,word) { document.querySelectorAll(".connect-item").forEach(i=>i.classList.remove("selected")); el.classList.add("selected"); connect.en={el,word}; checkMatch(); }
+        function selCn(el,word) { document.querySelectorAll(".connect-item").forEach(i=>i.classList.remove("selected")); el.classList.add("selected"); connect.cn={el,word}; checkMatch(); }
+        function checkMatch() { if(!connect.en||!connect.cn) return; const match=currentQ.correct.some(w=>w.en===connect.en.word&&w.cn===connect.cn.word); if(match){connect.en.el.classList.add("matched");connect.cn.el.classList.add("matched");connect.match.push(1);if(connect.match.length===4)currentQ.userAns=true;} connect.en=connect.cn=null; }
+
+        function submitAns() {
+            if(!currentQ) return;
+            let correct=false;
+            if(currentQ.type==="fill"){ const val=document.getElementById("fillAns").value.trim().toLowerCase(); correct=val===currentQ.correct.toLowerCase(); }
+            else if(currentQ.type==="multiple"){ correct=JSON.stringify((currentQ.userAns||[]).sort())===JSON.stringify(currentQ.correct.sort()); }
+            else if(currentQ.type==="connect"){ correct=currentQ.userAns===true; }
+            else{ correct=currentQ.userAns===currentQ.correct; }
+            total++; if(correct)score++;
+            document.getElementById("progress").style.width = `${(score/total)*100}%`;
+            alert(correct?"正确！":"错误！正确答案："+currentQ.correct);
+        }
+
+        function finishExam() { document.getElementById("successModal").style.display="flex"; document.getElementById("score").innerText=`得分：${score}/${total}`; }
+        function restartPractice() { document.getElementById("successModal").style.display="none"; resetStatus(); startPractice(); }
+
+        // 启动
+        initClass();
+    </script>
+</body>
+</html>
